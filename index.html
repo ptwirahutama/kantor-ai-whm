@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kantor AI 3D — PT. Wira Hutama Multindo</title>
+    <meta
+      name="description"
+      content="Pemantau real-time 7 agen tim virtual B2B alat laboratorium teknik sipil PT. Wira Hutama Multindo dalam diorama kantor 3D isometrik interaktif."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- 3D Viewport -->
+    <main id="viewport-root" class="viewport-root" aria-label="Diorama Kantor AI 3D PT. Wira Hutama Multindo">
+      <canvas id="office-canvas" class="office-canvas"></canvas>
+      <!-- Projected floating labels, speech bubbles & approval badges -->
+      <div id="agent-overlays" class="agent-overlays" aria-live="polite"></div>
+    </main>
+
+    <!-- Top-left Official WHM Brand & Live Polling Status -->
+    <header class="hud-header">
+      <div class="brand-card">
+        <img
+          src="/logo-whm-oval.png"
+          alt="Logo PT. Wira Hutama Multindo"
+          class="brand-logo-img"
+          width="54"
+          height="32"
+        />
+        <div class="brand-copy">
+          <h1>Kantor AI 3D — PT. Wira Hutama Multindo</h1>
+          <p id="batch-label" class="batch-label">Memuat status 7 agen...</p>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span id="sync-indicator" class="sync-pill" title="Auto-polling laporan.json setiap 3 detik">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-text">Live • 3 dtk</span>
+        </span>
+        <span id="pipeline-pill" class="metric-pill" hidden>
+          <strong id="pipeline-count">23</strong> Leads • <strong id="pipeline-value">Rp 3,39 M</strong>
+        </span>
+      </div>
+    </header>
+
+    <!-- Top-right Mission Board Trigger -->
+    <div class="hud-top-right">
+      <button id="btn-mission-board" type="button" class="hud-btn hud-btn-primary" aria-expanded="false" aria-controls="mission-drawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 9h10M7 13h6M7 17h4" />
+        </svg>
+        <span>Mission Board</span>
+        <span id="mission-badge" class="btn-badge" hidden>1</span>
+      </button>
+    </div>
+
+    <!-- Bottom Controls Bar -->
+    <nav class="hud-bottom" aria-label="Kontrol Kantor 3D">
+      <button id="btn-simulate" type="button" class="hud-btn hud-btn-accent">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="6 3 20 12 6 21 6 3" />
+        </svg>
+        <span id="btn-simulate-label">Simulasi Alur</span>
+      </button>
+
+      <button id="btn-reset-camera" type="button" class="hud-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reset Kamera</span>
+      </button>
+
+      <button id="btn-toggle-bubbles" type="button" class="hud-btn" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Gelembung</span>
+      </button>
+    </nav>
+
+    <!-- Slide-Over Mission Board Drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="mission-drawer" class="mission-drawer" aria-label="Mission Board & Log Aktivitas" hidden>
+      <div class="drawer-header">
+        <div class="drawer-brand-block">
+          <img
+            src="/logo-web-logol.png"
+            alt="PT. Wira Hutama Multindo Web Logo"
+            class="drawer-web-logo"
+            height="24"
+          />
+          <h2>Mission Board (7 Spesialis)</h2>
+          <p id="drawer-updated-at" class="drawer-sub">Pembaruan terakhir: -</p>
+        </div>
+        <button id="btn-close-drawer" type="button" class="icon-close-btn" aria-label="Tutup Mission Board">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <section class="drawer-section">
+          <div class="section-heading">
+            <h3>Misi Aktif Tim</h3>
+            <a id="crm-sheet-link" class="crm-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka CRM Sheet ↗</a>
+          </div>
+          <div id="missions-list" class="missions-list"></div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="section-heading">
+            <h3>Status 7 Agen</h3>
+          </div>
+          <div id="agents-summary-list" class="agents-summary-list"></div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="section-heading">
+            <h3>Log Aktivitas Real-Time</h3>
+          </div>
+          <ol id="activity-log-list" class="activity-log-list"></ol>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Native Modal Dialog for Boss Decision (Setujui / Revisi) -->
+    <dialog id="approval-dialog" class="approval-dialog" closedby="any" aria-labelledby="approval-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-top">
+          <div class="dialog-brand-row">
+            <img src="/logo-whm-oval.png" alt="" class="dialog-mini-logo" width="38" height="22" />
+            <span class="dialog-kicker">Butuh Keputusan Bos</span>
+          </div>
+          <button id="btn-dialog-close" type="button" class="icon-close-btn" aria-label="Tutup dialog keputusan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <h1 id="approval-dialog-title" class="dialog-title">Persetujuan dari Budi</h1>
+        <p id="approval-agent-role" class="dialog-role">Chief of Staff • PT. Wira Hutama Multindo</p>
+
+        <div id="approval-prompt-box" class="dialog-prompt-box"></div>
+
+        <form id="approval-form" method="dialog" class="dialog-form">
+          <label for="approval-note" class="dialog-label">Catatan / Arahan Bos (opsional)</label>
+          <textarea
+            id="approval-note"
+            class="dialog-textarea"
+            rows="3"
+            placeholder="Contoh: Setuju kirim 5 penawaran Batch 3, prioritaskan WA WSBP & email Poltek PU..."
+          ></textarea>
+
+          <div class="dialog-actions">
+            <button type="submit" value="revise" class="btn-decision btn-revise">Minta Revisi</button>
+            <button type="submit" value="approve" class="btn-decision btn-approve" autofocus>Setujui &amp; Lanjutkan</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Toast feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
