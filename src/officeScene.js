@@ -292,28 +292,19 @@ function createWallSignTexture() {
     ctx.strokeRect(24, 24, 976, 292);
 
     if (logoImg) {
-      // Fit official LOGO WHM NEW PNG.png (1744x681)
-      const targetH = 210;
+      // Fit official LOGO WHM NEW PNG.png (PT. WIRA HUTAMA MULTINDO — GENERAL TRADING) cleanly centered
+      const targetH = 264;
       const targetW = (logoImg.width / logoImg.height) * targetH;
-      ctx.drawImage(logoImg, (1024 - targetW) / 2, 32, targetW, targetH);
-
-      // Subtitle bar at bottom
-      ctx.fillStyle = '#1b365d';
-      ctx.fillRect(110, 256, 804, 44);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 22px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('KONSULTAN & PENGADAAN ALAT LAB TEKNIK SIPIL • AI B2B HUB', 512, 278);
+      ctx.drawImage(logoImg, (1024 - targetW) / 2, (340 - targetH) / 2, targetW, targetH);
     } else {
       ctx.fillStyle = '#1c57a5';
       ctx.font = '800 54px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('PT. WIRA HUTAMA MULTINDO', 512, 140);
-      ctx.fillStyle = '#475569';
-      ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText('KONSULTAN & PENGADAAN ALAT LAB TEKNIK SIPIL', 512, 215);
+      ctx.fillText('PT. WIRA HUTAMA MULTINDO', 512, 145);
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 30px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText('GENERAL TRADING', 512, 215);
     }
 
     tex.needsUpdate = true;

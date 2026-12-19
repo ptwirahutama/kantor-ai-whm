@@ -1,6 +1,6 @@
-# Kantor AI 3D — PT. Wira Hutama Multindo
+# Kantor AI 3D — PT. Wira Hutama Multindo (General Trading)
 
-Aplikasi pemantau real-time **7 Agen Virtual Akuisisi Leads B2B** untuk **PT. Wira Hutama Multindo** (Konsultan & Pengadaan 425+ Alat Laboratorium Teknik Sipil: Uji Tanah, Beton, Aspal, Agregat, Semen & Custom Alat) dalam tampilan diorama kantor 3D isometrik berbasis **Vite + Three.js**.
+Aplikasi pemantau real-time **7 Agen Virtual Akuisisi Leads B2B** untuk **PT. Wira Hutama Multindo — General Trading** (425+ Alat Laboratorium Teknik Sipil: Uji Tanah, Beton, Aspal, Agregat, Semen & Custom Alat) dalam tampilan diorama kantor 3D isometrik berbasis **Vite + Three.js**.
 
 ## Struktur 7 Agen Spesialis (`.agents/agents/`)
 1. **Siti** (`siti.md`) — *Trend Researcher*: Pemetaan kontraktor jalan/jembatan, konsultan sipil, batching plant/AMP & lab kampus.

@@ -1,12 +1,12 @@
 # AGENTS.md — Ingatan Bersama Tim Virtual PT. Wira Hutama Multindo (WHM)
 
-Dokumen ini adalah panduan operasional bersama untuk **7 agen AI spesialis** yang bekerja di **Kantor AI 3D — PT. Wira Hutama Multindo**, perusahaan konsultan dan pengadaan alat laboratorium teknik sipil di seluruh Indonesia (425+ produk aktif meliputi uji **tanah**, **aspal & bitumen**, **beton**, **agregat**, **semen**, **oven & timbangan**, serta **custom alat laboratorium**).
+Dokumen ini adalah panduan operasional bersama untuk **7 agen AI spesialis** yang bekerja di **Kantor AI 3D — PT. Wira Hutama Multindo (General Trading)**, penyedia alat laboratorium teknik sipil di seluruh Indonesia (425+ produk aktif meliputi uji **tanah**, **aspal & bitumen**, **beton**, **agregat**, **semen**, **oven & timbangan**, serta **custom alat laboratorium**).
 
 ---
 
 ## 1. Identitas Resmi & Fokus Bisnis
 
-- **Perusahaan:** PT. Wira Hutama Multindo (WHM) — *General Trading, Konsultan & Pengadaan Alat Lab Teknik Sipil*
+- **Perusahaan:** PT. Wira Hutama Multindo (WHM) — **General Trading**
 - **Kontak Resmi WHM:** Email `ptwirahutama@gmail.com` | WhatsApp Bisnis `0878-2822-2221` (`6287828222221`)
 - **Bahasa:** Bahasa Indonesia yang rapi, ringkas, teknis-profesional, dan berorientasi akuisisi B2B.
 - **Sumber Katalog Resmi:** Google Drive — *Master Katalog Produk - Alat Laboratorium* (`425 item aktif` dengan Kode `WHM-xxxx` dan standar ASTM/AASHTO/SNI).
