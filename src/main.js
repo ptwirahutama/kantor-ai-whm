@@ -181,6 +181,7 @@ const toastEl = document.getElementById('toast');
 const agentDomMap = new Map();
 
 const scene = new OfficeScene(canvas, (projectedAgents) => {
+  const items = [];
   for (const item of projectedAgents) {
     const el = agentDomMap.get(item.id);
     if (!el) continue;
@@ -189,7 +190,52 @@ const scene = new OfficeScene(canvas, (projectedAgents) => {
       continue;
     }
     el.style.opacity = '1';
-    el.style.transform = `translate(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px) translate(-50%, -100%)`;
+    items.push({
+      el,
+      x: item.x,
+      y: item.y,
+      w: el.offsetWidth || 160,
+      h: el.offsetHeight || 48
+    });
+  }
+
+  const padX = 8;
+  const padY = 6;
+  for (let iter = 0; iter < 4; iter++) {
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        const minDx = (a.w + b.w) * 0.5 + padX;
+        const minDy = (a.h + b.h) * 0.5 + padY;
+        const dx = b.x - a.x;
+        const dy = (b.y - b.h * 0.5) - (a.y - a.h * 0.5);
+        const ovX = minDx - Math.abs(dx);
+        const ovY = minDy - Math.abs(dy);
+        if (ovX > 0 && ovY > 0) {
+          if (ovY <= ovX) {
+            const push = ovY * 0.52;
+            const dir = dy >= 0 ? 1 : -1;
+            a.y -= dir * push;
+            b.y += dir * push;
+          } else {
+            const push = ovX * 0.52;
+            const dir = dx >= 0 ? 1 : -1;
+            a.x -= dir * push;
+            b.x += dir * push;
+          }
+        }
+      }
+    }
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  for (const it of items) {
+    const halfW = it.w * 0.5 + 8;
+    const cx = Math.max(halfW, Math.min(vw - halfW, it.x));
+    const cy = Math.max(it.h + 88, Math.min(vh - 76, it.y));
+    it.el.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) translate(-50%, -100%)`;
   }
 });
 
