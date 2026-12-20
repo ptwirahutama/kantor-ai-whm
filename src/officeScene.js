@@ -1203,6 +1203,8 @@ export class OfficeScene {
     this._buildRoom();
     this._buildAgents();
     this._bindResize();
+    this._isPaused = false;
+    this._rafId = null;
     this._animate();
   }
 
@@ -1776,8 +1778,25 @@ export class OfficeScene {
     ent.deskMug.visible = true;
   }
 
+  setPaused(paused) {
+    const next = Boolean(paused);
+    if (this._isPaused === next) return;
+    this._isPaused = next;
+    if (this._isPaused) {
+      if (this._rafId !== null) {
+        cancelAnimationFrame(this._rafId);
+        this._rafId = null;
+      }
+    } else {
+      this.clock.getDelta(); // Flush accumulated idle delta
+      this._onResize();
+      this._animate();
+    }
+  }
+
   _animate() {
-    requestAnimationFrame(() => this._animate());
+    if (this._isPaused) return;
+    this._rafId = requestAnimationFrame(() => this._animate());
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;

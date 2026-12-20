@@ -113,9 +113,37 @@ let currentData = null;
 let isSimulating = false;
 let simStepIdx = 0;
 let simTimer = null;
+let pollTimer = null;
 let activeApprovalAgentId = null;
+let virtualOfficeOn = true;
+
+try {
+  const savedMode = localStorage.getItem('whm_virtual_office_on');
+  if (savedMode === '0') virtualOfficeOn = false;
+} catch {
+  // Ignore storage restrictions
+}
+
+const BAGAN_ACCENTS = {
+  budi: '#d6e4f7',
+  siti: '#e1d7f5',
+  dina: '#fae0c8',
+  andi: '#cde8f6',
+  maya: '#f6d8e4',
+  rian: '#f9eac0',
+  fajar: '#d2ebd0'
+};
 
 // DOM refs
+const viewportRoot = document.getElementById('viewport-root');
+const hudBottom = document.getElementById('hud-bottom');
+const baganView = document.getElementById('bagan-view');
+const baganChart = document.getElementById('bagan-chart');
+const baganSubInfo = document.getElementById('bagan-sub-info');
+const btnBaganRefresh = document.getElementById('btn-bagan-refresh');
+const btnVoToggle = document.getElementById('btn-vo-toggle');
+const voToggleState = document.getElementById('vo-toggle-state');
+
 const canvas = document.getElementById('office-canvas');
 const overlayRoot = document.getElementById('agent-overlays');
 const batchLabel = document.getElementById('batch-label');
@@ -291,6 +319,126 @@ function renderState(data) {
   missionBadge.textContent = String(approvalCount);
 
   renderMissionBoard(data);
+  renderBaganView(data);
+}
+
+function buildBaganNodeHtml(agent, stepLabel, missions, isExec = false) {
+  if (!agent) return '';
+  const m = (missions || []).find((x) => x.pic && x.pic.toLowerCase() === agent.name.toLowerCase());
+  const pct = m ? Math.min(100, Math.max(0, Number(m.progress) || 0)) : agent.status === 'done' ? 100 : 60;
+  const accent = BAGAN_ACCENTS[agent.id] || '#e2e8f0';
+  const handoffText =
+    agent.status === 'handoff' && agent.handoff_to
+      ? `<span class="bagan-handoff-pill">Serah terima → ${escapeHtml(agent.handoff_to.toUpperCase())}</span>`
+      : '';
+  const approveBtn = agent.needs_approval
+    ? `<button type="button" class="bagan-approve-btn" data-approve-agent="${escapeHtml(agent.id)}">! Beri Keputusan Bos</button>`
+    : '';
+
+  return `
+    <article class="bagan-node ${isExec ? 'is-exec' : ''} ${agent.needs_approval ? 'needs-approval' : ''}">
+      <div class="bagan-node-top">
+        <div class="bagan-node-id">
+          <span class="bagan-step-badge" style="background:${accent}">${escapeHtml(stepLabel)}</span>
+          <div>
+            <div class="bagan-node-name">${escapeHtml(agent.name)}</div>
+            <div class="bagan-node-role">${escapeHtml(agent.role)}</div>
+          </div>
+        </div>
+        <span class="status-chip" data-status="${escapeHtml(agent.status)}">${escapeHtml(STATUS_LABELS[agent.status] || agent.status)}</span>
+      </div>
+      <p class="bagan-node-bubble">${escapeHtml(agent.bubble_text || 'Standby menunggu instruksi.')}</p>
+      <div class="progress-row">
+        <div class="progress-track">
+          <div class="progress-fill" data-status="${escapeHtml(agent.status)}" style="width:${pct}%"></div>
+        </div>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+      ${
+        handoffText || approveBtn
+          ? `<div class="bagan-node-foot">${handoffText}${approveBtn}</div>`
+          : ''
+      }
+    </article>
+  `;
+}
+
+function renderBaganView(data) {
+  if (!baganChart || !data) return;
+  const byId = new Map((data.agents || []).map((a) => [a.id, a]));
+  const missions = data.missions || [];
+
+  if (baganSubInfo) {
+    const leads = data.crm_summary?.total_leads ?? 0;
+    const val = formatRupiahShort(data.crm_summary?.total_pipeline_rp ?? 0);
+    baganSubInfo.textContent = `Render 3D & auto-polling dijeda (hemat token & daya) • ${data.batch_active || 'Operasional WHM'}${leads ? ` • ${leads} Leads (${val})` : ''}`;
+  }
+
+  baganChart.innerHTML = `
+    <div class="bagan-tier">
+      <span class="bagan-tier-label">Komando &amp; Persetujuan</span>
+      <div class="bagan-command-row">
+        <div class="bagan-boss-card">
+          <span class="bagan-boss-kicker">Pengambil Keputusan</span>
+          <h3>Direktur / Bos</h3>
+          <p>PT. Wira Hutama Multindo • General Trading. Memberi arahan strategi, persetujuan harga &amp; lampu hijau kirim penawaran.</p>
+        </div>
+        <div class="bagan-bi-arrow" aria-hidden="true">⇄</div>
+        ${buildBaganNodeHtml(byId.get('budi'), 'CoS', missions, true)}
+      </div>
+    </div>
+
+    <div class="bagan-connector" aria-hidden="true">
+      <span class="bagan-connector-line"></span>
+      <span class="bagan-connector-tag">Tahap 1 • Riset Pasar &amp; Pengumpulan Kontak PIC</span>
+      <span class="bagan-connector-arrow">▼</span>
+    </div>
+
+    <div class="bagan-tier">
+      <div class="bagan-grid-seq">
+        ${buildBaganNodeHtml(byId.get('siti'), '1', missions)}
+        <div class="bagan-h-arrow" aria-hidden="true">→</div>
+        ${buildBaganNodeHtml(byId.get('dina'), '2', missions)}
+      </div>
+    </div>
+
+    <div class="bagan-connector" aria-hidden="true">
+      <span class="bagan-connector-line"></span>
+      <span class="bagan-connector-tag">Tahap 2 • Paralel Spesifikasi Teknis &amp; Tender/RAB</span>
+      <span class="bagan-connector-arrow">▼</span>
+    </div>
+
+    <div class="bagan-tier">
+      <div class="bagan-grid-2">
+        ${buildBaganNodeHtml(byId.get('andi'), '3A', missions)}
+        ${buildBaganNodeHtml(byId.get('maya'), '3B', missions)}
+      </div>
+    </div>
+
+    <div class="bagan-connector" aria-hidden="true">
+      <span class="bagan-connector-line"></span>
+      <span class="bagan-connector-tag">Tahap 3 • Penawaran Personal &amp; Pengawalan Follow-up</span>
+      <span class="bagan-connector-arrow">▼</span>
+    </div>
+
+    <div class="bagan-tier">
+      <div class="bagan-grid-seq">
+        ${buildBaganNodeHtml(byId.get('rian'), '4', missions)}
+        <div class="bagan-h-arrow" aria-hidden="true">→</div>
+        ${buildBaganNodeHtml(byId.get('fajar'), '5', missions)}
+      </div>
+    </div>
+
+    <div class="bagan-return-bar">
+      ↺ Laporan hasil &amp; CRM terpusat dikompilasi kembali oleh <strong>Budi (Chief of Staff)</strong> untuk persetujuan <strong>Bos</strong>
+    </div>
+  `;
+
+  baganChart.querySelectorAll('[data-approve-agent]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openApprovalModal(btn.dataset.approveAgent);
+    });
+  });
 }
 
 function renderMissionBoard(data) {
@@ -346,7 +494,7 @@ function renderMissionBoard(data) {
     row.style.cursor = 'pointer';
     row.addEventListener('click', () => {
       closeDrawer();
-      scene.focusAgent(a.id);
+      if (virtualOfficeOn) scene.focusAgent(a.id);
       if (a.needs_approval) openApprovalModal(a.id);
     });
     agentsSummaryList.appendChild(row);
@@ -544,20 +692,89 @@ btnSimulate.addEventListener('click', () => {
   }, 5200);
 });
 
-// Live auto-polling laporan.json every 3 seconds
-async function fetchLaporan() {
-  if (isSimulating) return;
+// Live auto-polling laporan.json every 3 seconds (active only when Virtual Office is ON)
+async function fetchLaporan(manual = false) {
+  if (isSimulating && !manual) return;
   try {
     const res = await fetch(`/laporan.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     renderState(data);
-    syncText.textContent = 'Live • 3 dtk';
+    if (virtualOfficeOn) {
+      syncText.textContent = 'Live • 3 dtk';
+    } else {
+      syncText.textContent = 'Mode Bagan • Hemat Token';
+      if (manual) showToast('Data bagan berhasil disegarkan');
+    }
   } catch (err) {
     syncText.textContent = 'Offline / Retry...';
     console.warn('Gagal memuat laporan.json:', err);
   }
 }
 
-fetchLaporan();
-setInterval(fetchLaporan, 3000);
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (virtualOfficeOn) fetchLaporan(false);
+  }, 3000);
+}
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
+function setVirtualOfficeMode(enabled, notify = true) {
+  virtualOfficeOn = Boolean(enabled);
+  try {
+    localStorage.setItem('whm_virtual_office_on', virtualOfficeOn ? '1' : '0');
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (!virtualOfficeOn && isSimulating) {
+    isSimulating = false;
+    clearInterval(simTimer);
+    simTimer = null;
+    btnSimulate.classList.remove('active');
+    btnSimulateLabel.textContent = 'Simulasi Alur';
+    syncIndicator.classList.remove('simulating');
+  }
+
+  btnVoToggle.setAttribute('aria-checked', String(virtualOfficeOn));
+  btnVoToggle.classList.toggle('is-on', virtualOfficeOn);
+  btnVoToggle.classList.toggle('is-off', !virtualOfficeOn);
+  voToggleState.textContent = virtualOfficeOn ? 'ON • 3D' : 'OFF • Bagan';
+
+  viewportRoot.hidden = !virtualOfficeOn;
+  hudBottom.hidden = !virtualOfficeOn;
+  baganView.hidden = virtualOfficeOn;
+
+  scene.setPaused(!virtualOfficeOn);
+
+  syncIndicator.classList.toggle('eco-mode', !virtualOfficeOn);
+  if (virtualOfficeOn) {
+    syncText.textContent = isSimulating ? 'Mode Simulasi' : 'Live • 3 dtk';
+    startPolling();
+    fetchLaporan(false);
+    if (notify) showToast('Virtual Office 3D diaktifkan');
+  } else {
+    stopPolling();
+    syncText.textContent = 'Mode Bagan • Hemat Token';
+    if (currentData) renderBaganView(currentData);
+    if (notify) showToast('Virtual Office OFF — beralih ke Mode Bagan (hemat token & daya)');
+  }
+}
+
+btnVoToggle.addEventListener('click', () => {
+  setVirtualOfficeMode(!virtualOfficeOn, true);
+});
+
+btnBaganRefresh.addEventListener('click', () => {
+  fetchLaporan(true);
+});
+
+fetchLaporan(true);
+setVirtualOfficeMode(virtualOfficeOn, false);

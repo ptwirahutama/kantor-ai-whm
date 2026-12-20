@@ -58,3 +58,12 @@ Dokumen ini adalah panduan operasional bersama untuk **7 agen AI spesialis** yan
   - `approval_prompt`: Pertanyaan keputusan yang harus disetujui atau direvisi oleh Bos.
   - `handoff_to`: `null` atau ID agen tujuan (`"siti" | "dina" | "andi" | "maya" | "rian" | "fajar" | "budi"`).
 - `activity_log`: Array riwayat aktivitas terbaru `{ time, agent, action, detail }`.
+
+---
+
+## 4. Mode Hemat Token (`Virtual Office: OFF` → Mode Bagan)
+
+Web pemantau menyediakan tombol sakelar **Virtual Office ON / OFF**:
+- **ON (Mode 3D Interaktif):** Menampilkan diorama kantor 3D penuh dengan animasi 7 karakter dan auto-polling `laporan.json` setiap 3 detik. Cocok saat ingin melihat presentasi atau memantau alur kerja secara visual langsung.
+- **OFF (Mode Bagan • Hemat Token):** Menonaktifkan render loop 3D dan auto-polling otomatis, lalu mengganti tampilan menjadi **Bagan Alur & Struktur Organisasi 7 Spesialis** yang ringan. Ketika Bos menjalankan operasional dalam **Mode Hemat Token**, sub-agen cukup memperbarui `public/laporan.json` secara terkelompok di titik hasil akhir / persetujuan (`done` / `waiting_approval`) alih-alih di setiap langkah transisi kecil, sehingga konsumsi token tetap hemat.
+

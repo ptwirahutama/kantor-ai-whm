@@ -26,6 +26,28 @@
       <div id="agent-overlays" class="agent-overlays" aria-live="polite"></div>
     </main>
 
+    <!-- Lightweight Org-Chart / Workflow Mode (Virtual Office OFF • Hemat Token) -->
+    <section id="bagan-view" class="bagan-view" aria-label="Bagan Alur Tim Virtual PT. Wira Hutama Multindo" hidden>
+      <div class="bagan-inner">
+        <div class="bagan-banner">
+          <div class="bagan-banner-copy">
+            <span class="bagan-pill-eco">Mode Hemat Token • Virtual Office OFF</span>
+            <h2>Bagan Alur &amp; Struktur Tim B2B (7 Spesialis)</h2>
+            <p id="bagan-sub-info">Animasi 3D &amp; polling otomatis dijeda. Hanya menampilkan bagan struktur &amp; status terbaru.</p>
+          </div>
+          <button id="btn-bagan-refresh" type="button" class="bagan-refresh-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Segarkan</span>
+          </button>
+        </div>
+
+        <div id="bagan-chart" class="bagan-chart"></div>
+      </div>
+    </section>
+
     <!-- Top-left Official WHM Brand & Live Polling Status -->
     <header class="hud-header">
       <div class="brand-card">
@@ -53,8 +75,23 @@
       </div>
     </header>
 
-    <!-- Top-right Mission Board Trigger -->
+    <!-- Top-right Virtual Office ON/OFF Switch & Mission Board Trigger -->
     <div class="hud-top-right">
+      <button
+        id="btn-vo-toggle"
+        type="button"
+        class="vo-toggle is-on"
+        role="switch"
+        aria-checked="true"
+        title="Matikan Virtual Office 3D ke Mode Bagan untuk hemat token & daya"
+      >
+        <span class="vo-switch-track" aria-hidden="true"><span class="vo-switch-knob"></span></span>
+        <span class="vo-toggle-text">
+          <span class="vo-toggle-title">Virtual Office</span>
+          <strong id="vo-toggle-state" class="vo-toggle-state">ON • 3D</strong>
+        </span>
+      </button>
+
       <button id="btn-mission-board" type="button" class="hud-btn hud-btn-primary" aria-expanded="false" aria-controls="mission-drawer">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -66,7 +103,7 @@
     </div>
 
     <!-- Bottom Controls Bar -->
-    <nav class="hud-bottom" aria-label="Kontrol Kantor 3D">
+    <nav id="hud-bottom" class="hud-bottom" aria-label="Kontrol Kantor 3D">
       <button id="btn-simulate" type="button" class="hud-btn hud-btn-accent">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="6 3 20 12 6 21 6 3" />
