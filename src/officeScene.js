@@ -263,7 +263,7 @@ function createWoodFloorTexture() {
 }
 
 /**
- * Renders the 3D wall signboard using the user's official LOGO WHM NEW PNG (/logo-whm.png).
+ * Renders the 3D wall signboard using the classic official WHM logo (/logo-whm.png).
  */
 function createWallSignTexture() {
   const canvas = document.createElement('canvas');
@@ -275,10 +275,9 @@ function createWallSignTexture() {
   tex.anisotropy = 4;
 
   const drawPlaque = (logoImg = null) => {
-    // Architectural warm-ivory acrylic plaque so the official blue WHM script & dark serif text pop crisply
     const grad = ctx.createLinearGradient(0, 0, 1024, 340);
-    grad.addColorStop(0, '#fffdf9');
-    grad.addColorStop(1, '#f5efe4');
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, '#f7f3ea');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 340);
 
@@ -292,10 +291,18 @@ function createWallSignTexture() {
     ctx.strokeRect(24, 24, 976, 292);
 
     if (logoImg) {
-      // Fit official LOGO WHM NEW PNG.png (PT. WIRA HUTAMA MULTINDO — GENERAL TRADING) cleanly centered
-      const targetH = 264;
-      const targetW = (logoImg.width / logoImg.height) * targetH;
-      ctx.drawImage(logoImg, (1024 - targetW) / 2, (340 - targetH) / 2, targetW, targetH);
+      // Fit classic WHM horizontal lockup (▼W + PT. WIRA HUTAMA MULTINDO — General Trading) within plaque bounds
+      const maxW = 900;
+      const maxH = 200;
+      const scale = Math.min(maxW / logoImg.width, maxH / logoImg.height);
+      const targetW = logoImg.width * scale;
+      const targetH = logoImg.height * scale;
+      ctx.drawImage(logoImg, (1024 - targetW) / 2, (316 - targetH) / 2, targetW, targetH);
+
+      // Official WHM letterhead double blue accent line below lockup
+      ctx.fillStyle = '#1c57a5';
+      ctx.fillRect(88, 256, 848, 5);
+      ctx.fillRect(88, 266, 848, 2);
     } else {
       ctx.fillStyle = '#1c57a5';
       ctx.font = '800 54px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -304,7 +311,7 @@ function createWallSignTexture() {
       ctx.fillText('PT. WIRA HUTAMA MULTINDO', 512, 145);
       ctx.fillStyle = '#334155';
       ctx.font = '700 30px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText('GENERAL TRADING', 512, 215);
+      ctx.fillText('General Trading', 512, 215);
     }
 
     tex.needsUpdate = true;
@@ -320,7 +327,7 @@ function createWallSignTexture() {
 }
 
 /**
- * Center lounge rug featuring the official WHM Oval Badge (/logo-whm-oval.png).
+ * Center lounge rug featuring the classic official WHM geometric ▼W mark (/logo-whm-mark.png).
  */
 function createCenterRugTexture() {
   const canvas = document.createElement('canvas');
@@ -330,7 +337,7 @@ function createCenterRugTexture() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
 
-  const drawRug = (ovalImg = null) => {
+  const drawRug = (markImg = null) => {
     ctx.fillStyle = '#e4d9c5';
     ctx.fillRect(0, 0, 512, 512);
 
@@ -346,12 +353,12 @@ function createCenterRugTexture() {
     ctx.arc(256, 256, 214, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (ovalImg) {
+    if (markImg) {
       ctx.save();
-      ctx.globalAlpha = 0.88;
-      const w = 310;
-      const h = (ovalImg.height / ovalImg.width) * w;
-      ctx.drawImage(ovalImg, (512 - w) / 2, (512 - h) / 2, w, h);
+      ctx.globalAlpha = 0.9;
+      const w = 276;
+      const h = (markImg.height / markImg.width) * w;
+      ctx.drawImage(markImg, (512 - w) / 2, (512 - h) / 2, w, h);
       ctx.restore();
     }
     tex.needsUpdate = true;
@@ -360,7 +367,7 @@ function createCenterRugTexture() {
   drawRug(null);
   const img = new Image();
   img.onload = () => drawRug(img);
-  img.src = '/logo-whm-oval.png';
+  img.src = '/logo-whm-mark.png';
   return tex;
 }
 

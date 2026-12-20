@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T18:15:00+07:00",
+  "updated_at": "2026-12-19T11:33:06.454Z",
   "batch_active": "Batch 3 — Jawa Tengah & DIY (7 Agen Aktif • 23 Leads CRM Rp 3,39 M)",
   "crm_summary": {
     "total_leads": 23,
@@ -53,8 +53,8 @@
       "id": "M3-07",
       "judul": "Sinkron CRM (23 Leads • Rp 3,39 M) & Persetujuan Bos Sebelum Kirim Batch 3",
       "pic": "Budi",
-      "status": "waiting_approval",
-      "progress": 95
+      "status": "done",
+      "progress": 100
     }
   ],
   "agents": [
@@ -122,14 +122,20 @@
       "id": "budi",
       "name": "Budi",
       "role": "Chief of Staff",
-      "status": "waiting_approval",
-      "bubble_text": "Tim 7 spesialis sudah lengkap! 23 leads (Rp 3,39 M) siap di CRM — menunggu persetujuan Bos (!).",
-      "needs_approval": true,
-      "approval_prompt": "Tim kini diperkuat 7 spesialis (termasuk Maya untuk RAB/Tender & Fajar untuk Follow-up/Kalibrasi). Paket Batch 3 Jawa Tengah & DIY (5 target senilai Rp 839,54 Juta) beserta RAB kampus sudah siap. Apakah Bos menyetujui pengiriman penawaran hari ini?",
+      "status": "done",
+      "bubble_text": "Keputusan Bos disetujui! Tim langsung mengeksekusi outbound Batch 2.",
+      "needs_approval": false,
+      "approval_prompt": "",
       "handoff_to": null
     }
   ],
   "activity_log": [
+    {
+      "time": "18.33 WIB",
+      "agent": "Bos",
+      "action": "Setujui (Budi)",
+      "detail": "Menyetujui usulan Budi untuk lanjut eksekusi."
+    },
     {
       "time": "18:15 WIB",
       "agent": "Budi",
